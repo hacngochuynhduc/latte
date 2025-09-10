@@ -1,0 +1,152 @@
+file lauchSetting.json: thì tập hợp các cấu hình mà mình có thể chọn để chạy ứng dụng, Mỗi profile
+có thể có môi trường, URL và cách chạy riêng: ví dụ như
+    "Development": {
+      "commandName": "Project",
+      "launchUrl": "swagger/index.html",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:5001;http://localhost:5000"
+    }, là 1 môi trường kèm link URL, 2 port có thể chạy
+
+    Thư mục ActionResult trong app tổng "A11N02": bên trong là ForbidActionResult.cs:
+    Trong asp.net core có 5 loại action result phổ biến :
+    OK ( mã trả về trạng thái 200) sử dụng khi yêu cầu trạng thái thành công
+    NotFoundResult (trả về mã trạng thái 404 Not Found): Dùng để báo hiệu rằng tài nguyên yêu cầu không tồn tại
+    BadRequestResult (trả về mã trạng thái 400 Bad Request): Thường được sử dụng khi dữ liệu gửi lên không hợp lệ,
+    chẳng hạn như validation thất bại.
+     NoContentResult (trả về mã trạng thái 204 No Content): Dùng khi yêu cầu được xử lý thành công nhưng
+    không có nội dung để trả về, ví dụ như sau khi cập nhật hoặc xóa thành công.
+StatusCodeResult: Cho phép bạn trả về bất kỳ mã trạng thái HTTP nào một cách thủ công
+
+Đây là các loại ActionResult phục vụ cho các mục đích cụ thể hơn.
+
+UnauthorizedResult (trả về mã trạng thái 401 Unauthorized): Dùng khi người dùng chưa được xác thực.
+
+ForbidResult (trả về mã trạng thái 403 Forbidden): Dùng khi người dùng đã được xác thực nhưng không có quyền truy cập.
+
+RedirectResult: Chuyển hướng trình duyệt đến một URL khác.
+
+RedirectToActionResult: Chuyển hướng đến một action khác trong ứng dụng của bạn.
+
+
+Vậy trong file ForbidActionResult.cs: là đang custome lại kết quả trả về của API(response) trong .netCore
+public class ForbidActionResult : ObjectResult
+{
+    public ForbidActionResult(int statusCode = (int)HttpStatusCode.Forbidden, string errorMessage = null) :
+        base(errorMessage ?? "You don't have permission to access this resource")
+    {
+        StatusCode = statusCode;
+    }
+
+    public override async Task ExecuteResultAsync(ActionContext context)
+    {
+        await base.ExecuteResultAsync(context);
+    }
+}
+
+thay vì trả về cứng dont have permission thì sẽ custome lại code thân thiện hơn
+
+Tiếp đến là Thư mục Controllers trong app tổng " AN1102" : nơi chứa các controller -> đầu mối tiếp nhận request 
+từ client(HTTP API).
+Trong controller có 2 nhóm nhỏ: Admin -> các API cho quản trị viên và EndUser -> các API dành cho người dùng cuối
+ trong code Controller: kế thừa từ BaseAPIController.. để trả về 1 response : output thông tin data từ API
+ Còn luồng như nào thì:
+
+
+
+Phần quan trọng: tại sao controller khi gọi Mediator(trung gian) thằng Mediator lại biết handler nào để link tới handler
+đó và xử lý?
+VÍ dụ: trong thư mục Controllers -> Admin -> AccessoryCategoryController.cs: nó chỉ gọi thằng mediator.Send(command)
+thì ở A11N02.ProductService có AccessoryCategories -> Command -> các file command và thư mục Handler:
+command như này: public class CreateAccessoryCategory : AccessoryCategoryDto, IRequest<AccessoryCategoryDto>
+có nghĩa là Tôi là một request , khi xử lý xong tôi sẽ trả về một AcessortCategoryDto
+và Handler: public class CreateAccessoryCategoryHandler(IAccessoryCategoryRepository repository, IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateAccessoryCategory, AccessoryCategoryDto>
+có nghĩa là tôi biết cách xử lý và sẽ trả về AccessoryCategoryDto
+Ví dụ khi gọi API POST /api/admin/accessorycategory:
+
+Request đến AccessoryCategoryController.CreateAccessoryCategoryAsync.
+
+Controller tạo CreateAccessoryCategory command từ body JSON.
+
+mediator.Send(command) gọi đến CreateAccessoryCategoryHandler.
+
+Handler gọi repository/service để thêm dữ liệu vào DB.
+
+Handler trả về response → Mediator trả lại cho Controller.
+
+Controller trả Ok(response) cho client.
+Vậy Mediator được map(link) qua file InfrastructureExtension.cs trong thư mục Extensions của A11N02.Infrastructure:
+public static class WebJonServicesExtension
+{
+    public static IServiceCollection AddInfrastructureServices(this IServiceCollection serviceCollection)
+}
+Ở program.cs sẽ gọi: builder.Services.AddInfrastructureServices();
+Đăng ký MediatR:
+serviceCollection.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies());
+    cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidateBehavior<,>));
+});
+
+RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
+→ Scan tất cả assembly hiện đang load trong AppDomain (nghĩa là cả project API, cả project Application, cả project Infrastructure…).
+→ Nhờ vậy, nó tìm thấy tất cả IRequestHandler<,> và INotificationHandler<> trong solution → tự động map lại cho MediatR.
+
+cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidateBehavior<,>));
+→ Đây là cách bạn thêm middleware (pipeline behavior) cho MediatR.
+→ Mỗi khi gọi mediator.Send(command), MediatR sẽ chạy qua pipeline này.
+→ ValidateBehavior<,> thường dùng để chạy FluentValidation trước khi handler thực thi.
+
+Controller gọi mediator.Send(command).
+
+MediatR nhận command.
+
+Trước khi chạy handler:
+
+Chạy qua pipeline behaviors → ValidateBehavior gọi FluentValidation để check.
+
+Nếu fail → throw validation exception, handler không chạy.
+
+Nếu ok → gọi handler.
+
+Handler xử lý (repository, unitOfWork…).
+
+Kết quả trả về cho controller.
+
+
+Ở trong hàm handler: đầu tiên :  var table = CreateAccessoryCategory.Create(request);
+nó sẽ map tới table tương ứng với entity(đối tượng chỉ có thuộc tính dùng để lưu trữ và vận chuyển dữ liệu), để có một
+entity sẵn sàng lưu vào DB
+Gọi repo để thêm entity vào DB dùng lệnh SQL có sẵn nhưng chưa ghi xuống DB ngay, sau đó chốt cuối cùng là
+unitWork.SaveChangesAsync();
+Sau khi lưu thành công xuống table thì sẽ convert entity sang DTO để trả về cho handler -> API response(DTO thường dùng để
+giấu bớt thông tin, chỉ thể hiện cái cần thấy)
+
+HangfireAuthorization.cs trong thư mục Filters: dùng để bảo vệ Hangfire Dashboard, chỉ những ai có role Admin mới được vào
+
+Quan trọng trong thư mục Helpers: BaseAPIController.cs: được cấu hình riêng cho admin và giữa enduser(khách, bth):
+1 cái trên được design cho API quản trị, còn enduser dành cho khách hàng, chưa cần token
+
+Thư mục MiddlewareService: gồm AuthenticationMiddleware.cs: nó hiểu là như bảo vệ chặn cửa, nếu API cho phép khách vãng lai
+thì cho qua, nếu API cần đăng nhập -> kiểm tra trong HttpContext.User
+Nếu chưa đăng nhập hoặc token không hợp lệ -> chặn ngay, trả về json 
+
+
+Entities chứa các class đại diện cho bảng database, chúng ánh xạ sang các bảng
+Khi chạy dotnet ef migrations add InitialCreate → EF Core sẽ dựa vào Entities để sinh migration script tạo bảng.
+
+Khi DbContext được cấu hình, EF Core biết rằng class Accessory ↔ bảng Accessories.
+Đại diện cho bảng trong DB.
+
+Có các property để lưu dữ liệu và quan hệ.
+
+Làm nền cho repository thao tác CRUD.
+
+
+
+
+
+

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Teleport Button</title>
+  <style>
+    body {
+      
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;   /* căn giữa ngang */
+      justify-content: center; /* căn giữa dọc */
+    }
+
+.character-container {
+  position: absolute;
+  bottom: 50px;
+  left: -200px;        /* Bắt đầu ngoài màn hình */
+  width: 150px;
+  animation: walkAcross 10s linear forwards;
+  display: flex;        /* Dùng flex để chữ và hình di chuyển cùng nhau */
+  align-items: flex-start;
+}
+
+/* Nhân vật */
+.character {
+  width: 150px;
+}
+
+/* Ô thoại xuất hiện bên phải nhân vật */
+.speech {
+  background: white;
+  color: black;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  margin-left: 10px;     /* Khoảng cách giữa ảnh và chữ */
+  opacity: 0;
+  animation: showSpeech 3s ease forwards;
+  animation-delay: 0.5s;   /* Xuất hiện trễ */
+}
+
+/* Ẩn container ban đầu */
+.character-container:not(.active) {
+  display: none;
+}
+
+/* Animation đi ngang */
+@keyframes walkAcross {
+  0% { left: -200px; }
+  100% { left: 120%; }
+}
+
+/* Animation hiện thoại */
+@keyframes showSpeech {
+  0% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+    h1 {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 28px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    #yesButton, #noButton {
+      padding: 10px 20px;
+      font-size: 18px;
+      position: absolute;
+      transition: transform 0.2s ease, left 0.3s ease, top 0.3s ease;
+    }
+
+    #yesButton {
+      left: 500px;
+      top: 300px;
+      background-color: pink;
+      border: none;
+      border-radius: 5px;
+    }
+    #yesButton:hover{
+        cursor: pointer;
+    }
+    #hugGif {
+      margin-top: 20px;
+      width: 200px; /* chỉnh kích thước gif */
+    }
+    #noButton {
+      left: 700px;
+      top: 300px;
+      background-color: crimson;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+    #noButton:hover{
+        cursor:pointer;
+    }
+     /* 🌹 Hiệu ứng bông hồng rơi */
+    .rose {
+      position: absolute;
+      top: -50px;
+      font-size: 40px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Tối nay rảnh đánh liên minh không b Latte? 🎮</h1>
+
+<img id="hugGif" src="./hugs-love.gif" alt="cute hug" />
+
+
+
+  <button id="yesButton">Yes</button>
+  <button id="noButton">Không cậu ạ, mình bận</button>
+
+<div class="character-container">
+  <img id="character" src="./giphy.gif" class="character" alt="character">
+  <div id="speech" class="speech">Rất vui ạ 😊</div>
+</div>
+
+
+
+
+<script>
+    
+  const yesButton = document.getElementById("yesButton");
+  const noButton = document.getElementById("noButton");
+  const hugGif = document.getElementById("hugGif");
+    const character = document.getElementById("character");
+  const speech = document.getElementById("speech");
+  const container = document.querySelector('.character-container');
+  let clickCount = 0;
+  let scale = 1;
+
+  noButton.addEventListener("click", () => {
+    clickCount++;
+
+    // ✅ Mỗi lần click nút "Không" thì nút "Yes" phóng to thêm
+    scale += 0.4;
+    yesButton.style.transform = `scale(${scale})`;
+
+    // ✅ Từ lần 2 trở đi thì teleport nút "Không"
+    if (clickCount >= 1) {
+      const maxX = 1280 - noButton.offsetWidth;
+      const maxY = 720 - noButton.offsetHeight;
+
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      noButton.style.left = randomX + "px";
+      noButton.style.top = randomY + "px";
+    }
+  });
+function showCharacter() {
+  container.classList.remove('active');
+  void container.offsetWidth; // reset animation
+  container.classList.add('active');
+}
+  // 🌹 Nút "Yes"
+  yesButton.addEventListener("click", () => {
+    hugGif.style.display = "block"; // Hiện gif
+    createRoses(); // gọi hiệu ứng rơi hoa
+noButton.style.display = "none";
+    // 🚀 Bắn pháo bông 3 lần
+    firework();
+    //   resetCharacterAnimation();
+      showCharacter();
+    setTimeout(firework, 1000);
+    setTimeout(firework, 2000);
+  });
+// function resetCharacterAnimation() {
+//     // Xóa class để reset animation
+//     character.classList.remove("active");
+//     speech.classList.remove("active");
+
+//     // Force reflow để trình duyệt nhận reset
+//     void character.offsetWidth;
+//     void speech.offsetWidth;
+
+//     // Thêm lại class để chạy animation
+//     character.classList.add("active");
+//     speech.classList.add("active");
+//   }
+
+  function createRoses() {
+    setInterval(() => {
+      const rose = document.createElement("div");
+      rose.classList.add("rose");
+      rose.innerHTML = "🌹"; // có thể thay bằng 💖 hoặc 🌸
+      rose.style.left = Math.random() * window.innerWidth + "px";
+      rose.style.animationDuration = (2 + Math.random() * 4) + "s"; // tốc độ ngẫu nhiên
+      document.body.appendChild(rose);
+
+      // Xóa bông hồng sau khi rơi xong
+      setTimeout(() => {
+        rose.remove();
+      }, 5000);
+    }, 100); // mỗi 0.3s tạo thêm 1 bông
+  }
+
+  // 🎆 Pháo bông
+  // 🎆 Pháo bông 4 hướng
+// 🎆 Pháo bông từ 4 góc
+function firework() {
+  // Góc trái dưới -> bắn chéo lên phải
+  confetti({
+    particleCount: 80,
+    angle: 45,
+    spread: 60,
+    origin: { x: 0, y: 1 }
+  });
+
+  // Góc phải dưới -> bắn chéo lên trái
+  confetti({
+    particleCount: 80,
+    angle: 135,
+    spread: 60,
+    origin: { x: 1, y: 1 }
+  });
+
+  // Góc trái trên -> bắn chéo xuống phải
+  confetti({
+    particleCount: 80,
+    angle: -45,
+    spread: 60,
+    origin: { x: 0, y: 0 }
+  });
+
+  // Góc phải trên -> bắn chéo xuống trái
+  confetti({
+    particleCount: 80,
+    angle: -135,
+    spread: 60,
+    origin: { x: 1, y: 0 }
+  });
+}
+
+
+
+</script>
+
+<!-- 🎆 canvas-confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+</body>
+</html>
