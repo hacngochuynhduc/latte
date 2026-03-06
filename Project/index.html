@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>Truc Anh?</title>
+  <title>Mụi Mụi</title>
   <style>
     body {
       
@@ -117,7 +117,7 @@
   </style>
 </head>
 <body>
-  <h1>Tối nay rảnh đánh liên minh không b Latte? 🎮</h1>
+  <h1>Tối mai rảnh không bạn Nhật Anh, mình mời bạn đi chơi nhá </h1>
 
 <img id="hugGif" src="./hugs-love.gif" alt="cute hug" />
 
@@ -148,11 +148,10 @@
   noButton.addEventListener("click", () => {
     clickCount++;
 
-    // ✅ Mỗi lần click nút "Không" thì nút "Yes" phóng to thêm
+
     scale += 0.4;
     yesButton.style.transform = `scale(${scale})`;
 
-    // ✅ Từ lần 2 trở đi thì teleport nút "Không"
     if (clickCount >= 1) {
       const maxX = 1280 - noButton.offsetWidth;
       const maxY = 720 - noButton.offsetHeight;
@@ -169,7 +168,7 @@ function showCharacter() {
   void container.offsetWidth; // reset animation
   container.classList.add('active');
 }
-  // 🌹 Nút "Yes"
+
   yesButton.addEventListener("click", () => {
     hugGif.style.display = "block"; // Hiện gif
     createRoses(); // gọi hiệu ứng rơi hoa
@@ -181,19 +180,6 @@ noButton.style.display = "none";
     setTimeout(firework, 1000);
     setTimeout(firework, 2000);
   });
-// function resetCharacterAnimation() {
-//     // Xóa class để reset animation
-//     character.classList.remove("active");
-//     speech.classList.remove("active");
-
-//     // Force reflow để trình duyệt nhận reset
-//     void character.offsetWidth;
-//     void speech.offsetWidth;
-
-//     // Thêm lại class để chạy animation
-//     character.classList.add("active");
-//     speech.classList.add("active");
-//   }
 
   function createRoses() {
     setInterval(() => {
