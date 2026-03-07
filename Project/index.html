@@ -1,246 +1,280 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <title>Mụi Mụi</title>
-  <style>
-    body {
-      
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;   /* căn giữa ngang */
-      justify-content: center; /* căn giữa dọc */
-    }
+<meta charset="UTF-8">
+<title>Mụi Mụi</title>
 
-.character-container {
-  position: absolute;
-  bottom: 50px;
-  left: -200px;        /* Bắt đầu ngoài màn hình */
-  width: 150px;
-  animation: walkAcross 10s linear forwards;
-  display: flex;        /* Dùng flex để chữ và hình di chuyển cùng nhau */
-  align-items: flex-start;
+<style>
+
+body{
+position: relative;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+height:100vh;
+background: linear-gradient(120deg,#ffd6e7,#ffeef6);
 }
 
-/* Nhân vật */
-.character {
-  width: 150px;
+.character-container{
+position:absolute;
+bottom:50px;
+left:-200px;
+width:150px;
+animation: walkAcross 10s linear forwards;
+display:flex;
+align-items:flex-start;
 }
 
-/* Ô thoại xuất hiện bên phải nhân vật */
-.speech {
-  background: white;
-  color: black;
-  padding: 10px;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: bold;
-  margin-left: 10px;     /* Khoảng cách giữa ảnh và chữ */
-  opacity: 0;
-  animation: showSpeech 3s ease forwards;
-  animation-delay: 0.5s;   /* Xuất hiện trễ */
+.character{
+width:150px;
 }
 
-/* Ẩn container ban đầu */
-.character-container:not(.active) {
-  display: none;
+.speech{
+background:white;
+color:black;
+padding:10px;
+border-radius:10px;
+font-size:18px;
+font-weight:bold;
+margin-left:10px;
+opacity:0;
+animation:showSpeech 3s ease forwards;
+animation-delay:0.5s;
 }
 
-/* Animation đi ngang */
-@keyframes walkAcross {
-  0% { left: -200px; }
-  100% { left: 120%; }
+.character-container:not(.active){
+display:none;
 }
 
-/* Animation hiện thoại */
-@keyframes showSpeech {
-  0% { opacity: 0; transform: scale(0.5); }
-  50% { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 1; transform: scale(1); }
+@keyframes walkAcross{
+0%{left:-200px;}
+100%{left:120%;}
 }
 
-    h1 {
-      font-family: 'Times New Roman', Times, serif;
-      font-size: 28px;
-      margin-bottom: 40px;
-      text-align: center;
-    }
+@keyframes showSpeech{
+0%{opacity:0; transform:scale(0.5);}
+50%{opacity:1; transform:scale(1.1);}
+100%{opacity:1; transform:scale(1);}
+}
 
-    #yesButton, #noButton {
-      padding: 10px 20px;
-      font-size: 18px;
-      position: absolute;
-      transition: transform 0.2s ease, left 0.3s ease, top 0.3s ease;
-    }
+h1{
+font-family:'Times New Roman';
+font-size:28px;
+margin-bottom:40px;
+text-align:center;
+}
 
-    #yesButton {
-      left: 500px;
-      top: 300px;
-      background-color: pink;
-      border: none;
-      border-radius: 5px;
-    }
-    #yesButton:hover{
-        cursor: pointer;
-    }
-    #hugGif {
-      margin-top: 20px;
-      width: 200px; /* chỉnh kích thước gif */
-    }
-    #noButton {
-      left: 700px;
-      top: 300px;
-      background-color: crimson;
-      color: white;
-      border: none;
-      border-radius: 5px;
-    }
-    #noButton:hover{
-        cursor:pointer;
-    }
-     /* 🌹 Hiệu ứng bông hồng rơi */
-    .rose {
-      position: absolute;
-      top: -50px;
-      font-size: 40px;
-      animation: fall linear forwards;
-    }
+#yesButton,#noButton{
+padding:10px 20px;
+font-size:18px;
+position:absolute;
+transition:transform 0.2s ease,left 0.3s ease,top 0.3s ease;
+}
 
-    @keyframes fall {
-      to {
-        transform: translateY(110vh) rotate(360deg);
-        opacity: 0.8;
-      }
-    }
-  </style>
+#yesButton{
+left:500px;
+top:300px;
+background:pink;
+border:none;
+border-radius:5px;
+}
+
+#noButton{
+left:700px;
+top:300px;
+background:crimson;
+color:white;
+border:none;
+border-radius:5px;
+}
+
+#hugGif{
+margin-top:20px;
+width:200px;
+}
+
+/* audio ban đầu ẩn */
+
+#loveAudio{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:350px;
+display:none;
+}
+
+/* hoa rơi */
+
+.rose{
+position:absolute;
+top:-50px;
+font-size:40px;
+animation:fall linear forwards;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(360deg);
+opacity:0.8;
+}
+}
+
+</style>
 </head>
+
 <body>
-  <h1>Tối mai rảnh không bạn Nhật Anh, mình mời bạn đi chơi nhá </h1>
 
-<img id="hugGif" src="./hugs-love.gif" alt="cute hug" />
+<h1>Tối mai rảnh không bạn Nhật Anh, mình mời bạn đi chơi nhá</h1>
 
+<img id="hugGif" src="./hugs-love.gif">
 
-
-  <button id="yesButton">Yes</button>
-  <button id="noButton">Không cậu ạ, mình bận</button>
+<button id="yesButton">Yes</button>
+<button id="noButton">Không cậu ạ, mình bận</button>
 
 <div class="character-container">
-  <img id="character" src="./giphy.gif" class="character" alt="character">
-  <div id="speech" class="speech">Rất vui ạ 😊</div>
+<img src="./giphy.gif" class="character">
+<div class="speech">Rất vui ạ 😊</div>
 </div>
 
+<!-- AUDIO -->
 
-
+<audio id="loveAudio" controls loop>
+<source src="./Bruno Mars - Risk It All [Official Music Video].mp3" type="audio/mpeg">
+</audio>
 
 <script>
-    
-  const yesButton = document.getElementById("yesButton");
-  const noButton = document.getElementById("noButton");
-  const hugGif = document.getElementById("hugGif");
-    const character = document.getElementById("character");
-  const speech = document.getElementById("speech");
-  const container = document.querySelector('.character-container');
-  let clickCount = 0;
-  let scale = 1;
 
-  noButton.addEventListener("click", () => {
-    clickCount++;
+const yesButton = document.getElementById("yesButton");
+const noButton = document.getElementById("noButton");
+const hugGif = document.getElementById("hugGif");
+const loveAudio = document.getElementById("loveAudio");
+const container = document.querySelector(".character-container");
 
+let scale = 1;
 
-    scale += 0.4;
-    yesButton.style.transform = `scale(${scale})`;
+/* nút NO chạy */
 
-    if (clickCount >= 1) {
-      const maxX = 1280 - noButton.offsetWidth;
-      const maxY = 720 - noButton.offsetHeight;
+noButton.addEventListener("click",()=>{
 
-      const randomX = Math.floor(Math.random() * maxX);
-      const randomY = Math.floor(Math.random() * maxY);
+scale += 0.4;
+yesButton.style.transform = `scale(${scale})`;
 
-      noButton.style.left = randomX + "px";
-      noButton.style.top = randomY + "px";
-    }
-  });
-function showCharacter() {
-  container.classList.remove('active');
-  void container.offsetWidth; // reset animation
-  container.classList.add('active');
+const maxX = window.innerWidth - noButton.offsetWidth;
+const maxY = window.innerHeight - noButton.offsetHeight;
+
+noButton.style.left = Math.random()*maxX+"px";
+noButton.style.top = Math.random()*maxY+"px";
+
+});
+
+/* reset animation */
+
+function showCharacter(){
+container.classList.remove("active");
+void container.offsetWidth;
+container.classList.add("active");
 }
 
-  yesButton.addEventListener("click", () => {
-    hugGif.style.display = "block"; // Hiện gif
-    createRoses(); // gọi hiệu ứng rơi hoa
-noButton.style.display = "none";
-    // 🚀 Bắn pháo bông 3 lần
-    firework();
-    //   resetCharacterAnimation();
-      showCharacter();
-    setTimeout(firework, 1000);
-    setTimeout(firework, 2000);
-  });
+/* bấm YES */
 
-  function createRoses() {
-    setInterval(() => {
-      const rose = document.createElement("div");
-      rose.classList.add("rose");
-      rose.innerHTML = "🌹"; // có thể thay bằng 💖 hoặc 🌸
-      rose.style.left = Math.random() * window.innerWidth + "px";
-      rose.style.animationDuration = (2 + Math.random() * 4) + "s"; // tốc độ ngẫu nhiên
-      document.body.appendChild(rose);
+yesButton.addEventListener("click",()=>{
 
-      // Xóa bông hồng sau khi rơi xong
-      setTimeout(() => {
-        rose.remove();
-      }, 5000);
-    }, 100); // mỗi 0.3s tạo thêm 1 bông
-  }
+hugGif.style.display="block";
+noButton.style.display="none";
 
-  // 🎆 Pháo bông
-  // 🎆 Pháo bông 4 hướng
-// 🎆 Pháo bông từ 4 góc
-function firework() {
-  // Góc trái dưới -> bắn chéo lên phải
-  confetti({
-    particleCount: 80,
-    angle: 45,
-    spread: 60,
-    origin: { x: 0, y: 1 }
-  });
+/* hiện audio */
 
-  // Góc phải dưới -> bắn chéo lên trái
-  confetti({
-    particleCount: 80,
-    angle: 135,
-    spread: 60,
-    origin: { x: 1, y: 1 }
-  });
+loveAudio.style.display="block";
 
-  // Góc trái trên -> bắn chéo xuống phải
-  confetti({
-    particleCount: 80,
-    angle: -45,
-    spread: 60,
-    origin: { x: 0, y: 0 }
-  });
+/* fade in nhạc */
 
-  // Góc phải trên -> bắn chéo xuống trái
-  confetti({
-    particleCount: 80,
-    angle: -135,
-    spread: 60,
-    origin: { x: 1, y: 0 }
-  });
+loveAudio.volume = 0;
+loveAudio.currentTime = 0;
+loveAudio.play();
+
+let fade = setInterval(()=>{
+
+if(loveAudio.volume < 0.8){
+loveAudio.volume += 0.05;
+}else{
+clearInterval(fade);
 }
 
+},200);
 
+createRoses();
+
+firework();
+showCharacter();
+
+setTimeout(firework,1000);
+setTimeout(firework,2000);
+
+});
+
+/* hoa rơi */
+
+function createRoses(){
+
+setInterval(()=>{
+
+const rose = document.createElement("div");
+rose.classList.add("rose");
+
+rose.innerHTML="🌹";
+
+rose.style.left = Math.random()*window.innerWidth+"px";
+rose.style.animationDuration = (2+Math.random()*4)+"s";
+
+document.body.appendChild(rose);
+
+setTimeout(()=>{rose.remove()},5000);
+
+},100);
+
+}
+
+/* pháo bông */
+
+function firework(){
+
+confetti({
+particleCount:80,
+angle:45,
+spread:60,
+origin:{x:0,y:1}
+});
+
+confetti({
+particleCount:80,
+angle:135,
+spread:60,
+origin:{x:1,y:1}
+});
+
+confetti({
+particleCount:80,
+angle:-45,
+spread:60,
+origin:{x:0,y:0}
+});
+
+confetti({
+particleCount:80,
+angle:-135,
+spread:60,
+origin:{x:1,y:0}
+});
+
+}
 
 </script>
 
-<!-- 🎆 canvas-confetti -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
 </body>
 </html>
-
+```
